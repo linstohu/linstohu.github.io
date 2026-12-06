@@ -3,6 +3,7 @@ slug: "behaviorism-in-organization-management"
 title: "不强迫他人：从行为主义看组织管理"
 description: "尊重人性，放弃道德定性，从行为主义中寻找人与人相处的方法"
 publishedAt: "2026-12-06T23:20:58+08:00"
+draft: false
 category: "随笔"
 ---
 

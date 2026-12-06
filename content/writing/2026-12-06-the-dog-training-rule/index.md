@@ -3,6 +3,7 @@ slug: "the-dog-training-rule"
 title: "养喜乐蒂犬之经验"
 description: "必要生存资料免费给予，其他均需努力方得"
 publishedAt: "2026-12-06T22:00:00+08:00"
+draft: false
 category: "随笔"
 ---
 

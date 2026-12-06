@@ -3,6 +3,7 @@ slug: "everyday-essentials-floor-washer"
 title: "纯过日子人也适用的好物分享"
 description: "一个纯过日子人的洗地机使用体验：享受劳动，也珍惜时间，不为多余的功能付费，把钱花在真正能提高家庭生活品质的地方。"
 publishedAt: "2026-12-07T00:40:00+08:00"
+draft: false
 category: "随笔"
 ---
 
