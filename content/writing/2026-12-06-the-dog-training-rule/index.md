@@ -1,4 +1,3 @@
-
 ---
 slug: "the-dog-training-rule"
 title: "养喜乐蒂犬之经验"

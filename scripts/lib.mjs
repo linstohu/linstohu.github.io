@@ -47,10 +47,17 @@ export function timestamp() {
 export async function readDocument(file) {
   const text = await readFile(file, 'utf8');
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/);
-  if (!match) throw new Error('文件缺少 YAML 内容信息。');
-  const frontmatter = parseDocument(match[1]);
-  if (frontmatter.errors.length) throw frontmatter.errors[0];
-  return { data: frontmatter.toJS(), frontmatter, body: match[2], raw: text };
+  try {
+    if (!match)
+      throw new Error('文件缺少 YAML 内容信息。请确保文件第一行是 ---。');
+    const frontmatter = parseDocument(match[1]);
+    if (frontmatter.errors.length) throw frontmatter.errors[0];
+    return { data: frontmatter.toJS(), frontmatter, body: match[2], raw: text };
+  } catch (error) {
+    throw new Error(`${path.relative(root, file)}：${error.message}`, {
+      cause: error,
+    });
+  }
 }
 export function document(data, body) {
   return `---\n${stringify(data, { defaultKeyType: 'PLAIN', defaultStringType: 'QUOTE_DOUBLE' }).trimEnd()}\n---\n${body}`;
