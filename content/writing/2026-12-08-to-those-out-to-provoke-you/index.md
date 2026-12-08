@@ -1,6 +1,6 @@
 ---
 slug: "to-those-out-to-provoke-you"
-title: "致那些意图激怒你的人"
+title: "致那些试图故意激怒你的人"
 description: "他们只会为远方不着边际的善良感动，而不懂经营自己身边的柔软。"
 publishedAt: "2026-12-08T21:22:35+08:00"
 draft: false
