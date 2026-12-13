@@ -2,7 +2,7 @@
 slug: "slowly-moving-forward"
 title: "徐徐向前"
 description: "「向前看」是核级别的思维利器。"
-publishedAt: "2026-12-13T00:23:11+08:00"
+publishedAt: "2026-12-12T23:23:23+08:00"
 draft: false
 category: "随笔"
 ---
