@@ -2,6 +2,7 @@
 import WritingArticle from './WritingArticle.astro';
 import DialogueIndex from '../components/DialogueIndex.astro';
 import type { Writing } from '../lib/content';
+import { dialogueIndex } from '../lib/dialogue-index';
 import '../styles/components/dialogue.css';
 interface Props {
   entry: Writing;
@@ -9,6 +10,7 @@ interface Props {
 }
 const { entry, rounds } = Astro.props;
 const { conversation } = entry.data;
+const index = dialogueIndex(entry.rendered?.html ?? '', rounds);
 const words = [
   ...new Intl.Segmenter('zh-CN', { granularity: 'word' }).segment(
     entry.data.title,
@@ -60,8 +62,8 @@ const words = [
       </a>
     )}
   </Fragment>
-  <div class:list={{ 'dialogue-reading': rounds.length > 1 }}>
-    {rounds.length > 1 && <DialogueIndex rounds={rounds} />}
+  <div class:list={{ 'dialogue-reading': index.length > 0 }}>
+    {index.length > 0 && <DialogueIndex entries={index} />}
     <div class="article-body markdown-body">
       <slot />
     </div>

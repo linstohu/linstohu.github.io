@@ -338,10 +338,10 @@ test('the question index follows the reader and supports keyboard jumps and dire
   await page.goto('/writing/a-question/#dialogue:2');
   const nav = page.getByRole('navigation', { name: '对话目录' });
   const summary = nav.locator('summary');
-  const links = nav.locator('ol a');
+  const links = nav.locator('ol a[href^="#dialogue:"]');
   const third = page.getByRole('group', { name: '第 3 轮对话' });
   const compact = await page.evaluate(
-    () => matchMedia('(width < 64rem)').matches,
+    () => !document.querySelector('.dialogue-index[data-rail]'),
   );
   await expect(links.nth(1)).toHaveAttribute('aria-current', 'location');
   if (compact) {
@@ -406,6 +406,132 @@ test('the question index follows the reader and supports keyboard jumps and dire
   await page.setViewportSize({ width: 1440, height: 1400 });
   await page.goto('/writing/a-question/#dialogue:4');
   await expect(links.last()).toHaveAttribute('aria-current', 'location');
+});
+
+test('the right rail previews pointer distance and keeps jumps separate from hovering', async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'desktop',
+    'The rail is for fine pointers',
+  );
+  await page.goto('/writing/a-question/');
+  const nav = page.getByRole('navigation', { name: '对话目录' });
+  await expect(nav).toHaveAttribute('data-rail', '');
+  await expect(nav.locator('summary')).toBeHidden();
+  const links = nav.locator('ol a');
+  const preview = nav.locator('.index-preview');
+  await expect(links.locator('.index-question')).toHaveText([
+    '怎样才能改变这种习惯？',
+    '换一个思考顺序',
+    '还想继续追问',
+    '先从哪里观察？',
+    '如果确实是对方先做错了呢？',
+    '当下很生气，怎么让自己先停一下？',
+    '那第一步呢？',
+  ]);
+  await expect(preview).toBeHidden();
+  const ticks = () =>
+    links.locator('.index-tick').evaluateAll((items) =>
+      items.map((item) => ({
+        width: item.getBoundingClientRect().width,
+        right: item.getBoundingClientRect().right,
+        opacity: Number(getComputedStyle(item).opacity),
+      })),
+    );
+  await expect
+    .poll(async () => (await ticks()).slice(0, 2).map((tick) => tick.width))
+    .toEqual([19, 12]);
+  const first = (await links.first().boundingBox())!;
+  const x = first.x + 2;
+  const center = (index: number) => first.y + (index + 0.5) * first.height;
+  const startingScroll = await page.evaluate(() => window.scrollY);
+  await page.mouse.move(x, center(0));
+  await expect(preview.locator('strong')).toHaveText('怎样才能改变这种习惯？');
+  await expect(preview.locator('p')).toContainText(
+    '我的第一反应常常是先找责任人',
+  );
+  await expect.poll(async () => (await ticks())[0].width).toBeGreaterThan(43);
+  const start = await ticks();
+  const card = (await preview.boundingBox())!;
+  expect(card.x + card.width).toBeLessThan(first.x);
+
+  await page.mouse.move(x, center(0.5), { steps: 8 });
+  await expect
+    .poll(async () => {
+      const [a, b] = await ticks();
+      return Math.abs(a.width - b.width);
+    })
+    .toBeLessThan(1);
+  const midpoint = await ticks();
+  expect(midpoint[0].width).toBeLessThan(start[0].width);
+  expect(midpoint[1].width).toBeGreaterThan(start[1].width);
+  expect(midpoint[2].width).toBeGreaterThan(midpoint[3].width);
+  expect(midpoint[2].opacity).toBeGreaterThan(midpoint[3].opacity);
+  expect(midpoint.every(({ right }) => right === midpoint[0].right)).toBe(true);
+
+  await page.mouse.move(x, center(6), { steps: 3 });
+  await expect(preview.locator('strong')).toHaveText('那第一步呢？');
+  await expect.poll(async () => (await ticks())[6].width).toBeGreaterThan(43);
+  expect((await preview.boundingBox())!.x).toBe(card.x);
+  await expect(page).toHaveURL('/writing/a-question/');
+  expect(await page.evaluate(() => window.scrollY)).toBe(startingScroll);
+
+  await page.mouse.move(card.x - 8, center(6));
+  await expect(preview).toBeHidden();
+  await expect.poll(async () => (await ticks())[0].width).toBe(19);
+  await expect.poll(async () => (await ticks())[6].width).toBe(12);
+
+  // A click at the left edge works even though the short tick sits at the right edge.
+  await page.mouse.click(x, center(3));
+  await expect(page).toHaveURL(/#/);
+  const heading = page.getByRole('heading', { name: '先从哪里观察？' });
+  await expect(heading).toBeInViewport();
+  await expect(heading).toBeFocused();
+  await expect(links.nth(3)).toHaveAttribute('aria-current', 'location');
+  await page.mouse.move(0, 0);
+  await page
+    .locator('[id="dialogue:2"]')
+    .evaluate((node) => node.scrollIntoView());
+  await expect(links.nth(4)).toHaveAttribute('aria-current', 'location');
+  await expect(preview).toBeHidden();
+});
+
+test('the rail clears a fixed header and keeps the preview within a short viewport', async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== 'desktop',
+    'The rail is for fine pointers',
+  );
+  await page.setViewportSize({ width: 1440, height: 224 });
+  await page.goto('/writing/a-question/');
+  await page.addStyleTag({
+    content:
+      '[data-site-header] { position: fixed; inset: 0 0 auto; z-index: 3; }',
+  });
+  await page.setViewportSize({ width: 1440, height: 220 });
+  const header = (await page.locator('[data-site-header]').boundingBox())!;
+  const nav = page.getByRole('navigation', { name: '对话目录' });
+  const preview = nav.locator('.index-preview');
+  const first = nav.locator('ol a').first();
+  await first.hover();
+  await expect(preview).toBeVisible();
+  expect((await preview.boundingBox())!.y).toBeGreaterThanOrEqual(
+    header.height + 11,
+  );
+  const last = nav.locator('ol a').last();
+  await last.hover();
+  await expect(preview.locator('strong')).toHaveText('那第一步呢？');
+  const card = (await preview.boundingBox())!;
+  expect(card.y + card.height).toBeLessThanOrEqual(209);
+  await last.click();
+  await expect(page).toHaveURL(/#dialogue:4$/);
+  const round = page.getByRole('group', { name: '第 4 轮对话' });
+  await expect(round).toBeFocused();
+  expect((await round.boundingBox())!.y).toBeGreaterThanOrEqual(
+    header.height + 20,
+  );
 });
 
 test.describe('without JavaScript', () => {

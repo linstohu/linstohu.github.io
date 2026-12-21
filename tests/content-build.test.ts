@@ -319,7 +319,13 @@ test('a renderer upgrade refreshes the question index of an unchanged article', 
   );
   assert.equal(targets.length, 4);
   assert.deepEqual(
-    elements(index, 'a').map((link) => attr(link, 'href')),
-    targets.map((target) => '#' + attr(target, 'id')),
+    elements(index, 'a').map((link) => attr(link, 'data-target')),
+    [
+      attr(targets[0], 'id'),
+      '换一个思考顺序',
+      '还想继续追问',
+      '先从哪里观察',
+      ...targets.slice(1).map((target) => attr(target, 'id')),
+    ],
   );
 });

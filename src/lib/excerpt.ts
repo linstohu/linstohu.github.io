@@ -10,7 +10,7 @@ const proseContainers = new Set([
   'snapshot-note-body',
 ]);
 
-function textOf(node: DefaultTreeAdapterTypes.Node): string {
+export function textOf(node: DefaultTreeAdapterTypes.Node): string {
   if ('value' in node) return node.value;
   if (node.nodeName === 'br') return ' ';
   return 'childNodes' in node ? node.childNodes.map(textOf).join('') : '';

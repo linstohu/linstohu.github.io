@@ -46,10 +46,7 @@ function questionTitle(body) {
       break;
     }
   }
-  const characters = Array.from(opening || '查看提问');
-  return characters.length > 50
-    ? characters.slice(0, 49).join('') + '…'
-    : characters.join('');
+  return opening || '查看提问';
 }
 
 // Only standalone speaker markers opt into dialogue. Editorial prose stays at the document level.

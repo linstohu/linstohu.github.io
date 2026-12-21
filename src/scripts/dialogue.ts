@@ -1,13 +1,4 @@
-function revealLinkedSection() {
-  if (!location.hash) return;
-  let id: string;
-  try {
-    id = decodeURIComponent(location.hash.slice(1));
-  } catch {
-    return;
-  }
-  const target = document.getElementById(id);
-  if (!target) return;
+export function revealReplySection(target: HTMLElement) {
   // A chapter's heading and opening paragraph sit outside its folded continuation.
   let section = target.matches('.reply-chapter > :is(h1,h2,h3,h4,h5,h6)')
     ? target.parentElement!.querySelector<HTMLDetailsElement>(
@@ -23,7 +14,19 @@ function revealLinkedSection() {
     }
     section = section.parentElement?.closest('details.reply-section') ?? null;
   }
-  if (opened) target.scrollIntoView();
+  return opened;
+}
+
+function revealLinkedSection() {
+  if (!location.hash) return;
+  let id: string;
+  try {
+    id = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    return;
+  }
+  const target = document.getElementById(id);
+  if (target && revealReplySection(target)) target.scrollIntoView();
 }
 
 function enableReplyControls(reply: HTMLElement) {
